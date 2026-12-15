@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "loras": [
+    {
+      "id": 1,
+      "path": "ExampleBase\\example_film_style.safetensors",
+      "base": "moss",
+      "task": ["image"],
+      "type": "style",
+      "nsfw": false,
+      "desc": "示例：胶片质感风格 LoRA，用于增强自然颗粒与光影层次",
+      "triggers": ["example_film"],
+      "trigger_mode": "fixed",
+      "optional_words": ["35mm film grain", "soft natural light"],
+      "prompt_hint": "必须加入触发词 example_film；建议搭配自然光影描写",
+      "weight": "0.6-0.8",
+      "tags": ["moss", "胶片", "质感", "风格", "film", "style"]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "description": "Extensible local LoRA index interface for prompt_hub.py. Add your own local LoRA entries into the 'loras' array (see references/loras.example.json).",
+  "schema": {
+    "id": "integer (unique)",
+    "path": "string (relative path under your ComfyUI/models/loras directory)",
+    "base": "string (krea2 | minimax | moss | qwen | wan | zimage)",
+    "task": "array[string] (image | video | edit)",
+    "type": "string (style | slider | nsfw_aio | character | detail | etc.)",
+    "nsfw": "boolean",
+    "desc": "string (description for search & display)",
+    "triggers": "array[string] (required trigger words; empty [] if natural language)",
+    "trigger_mode": "string (fixed | natural_language | weight_only)",
+    "optional_words": "array[string] (optional helper keywords)",
+    "prompt_hint": "string (usage notes shown alongside search results)",
+    "weight": "string (recommended weight or range)",
+    "tags": "array[string] (search keywords in Chinese/English)"
+  },
+  "loras": []
+}

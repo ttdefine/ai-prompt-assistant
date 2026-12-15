@@ -2,7 +2,9 @@
 
 面向 AI 绘画与 AI 生视频工作流的统一提示词 Agent Skill，整合 **可扩展的本地 LoRA 检索接口**、**Danbooru 标准标签库** 以及 **MiniMax-H3 / Wan 2.2 / Qwen-Image** 等多模型官方提示词规范，通过单次脚本调用实现低 Token 消耗的联合检索与提示词组装。
 
-> **开源说明**：本公开版本已移除个人本地 LoRA 索引条目，`references/loras.json` 默认为空的可扩展接口。**LoRA 检索与触发提示词功能需配合你本地已有的 LoRA 文件使用**——按下方接口规范将本地 LoRA 信息填入 `references/loras.json` 后即可运行。
+> **项目定位与开源说明**：
+> - 本项目**仅做提示词规范汇总、本地索引与检索辅助**，不包含任何底模权重或 LoRA 模型文件，也不直接生成图像或视频。
+> - 本公开版本已移除个人本地 LoRA 索引条目，`references/loras.json` 默认为空的可扩展接口。**LoRA 检索与触发提示词功能需配合你本地已有的 LoRA 文件使用**——按下方接口规范将本地 LoRA 信息填入 `references/loras.json` 后即可运行。
 
 ## 核心功能
 
@@ -121,3 +123,14 @@ ai-prompt-assistant/
    ```powershell
    python scripts/prompt_hub.py --tags "少女,银发,红瞳,校服,逆光" --space
    ```
+
+## 归属权与免责声明
+
+1. **项目定位**：本项目仅提供提示词规范汇总、标签与本地 LoRA 索引检索工具，不提供任何模型权重、LoRA 文件或媒体生成服务。请使用者自行遵守所在地区法律法规及各 AI 模型/平台的使用条款。
+2. **代码与文档归属**：本仓库中的检索脚本（`scripts/`）及 Skill 编排文档（`SKILL.md`、`README.md` 等）归项目作者所有，采用 [MIT License](LICENSE) 开源。
+3. **Danbooru 标签数据归属**：`references/tags_db.json` 中的标签名称、分类、计数及精简 Wiki 释义均通过 `scripts/build_db.py` 采集自 [Danbooru](https://danbooru.donmai.us/) 公开只读接口，其原始数据与社区编写的 Wiki 内容归 Danbooru 及其社区贡献者所有。本仓库仅将其用于离线提示词检索与格式映射，不主张对该部分数据的版权，亦不作为独立商业数据库分发。
+4. **模型规范与第三方资产归属**：`references/` 中整理的 MiniMax-H3、Wan 2.2、Qwen-Image 等提示词规范参考自各模型公开文档与社区实践，对应模型名称、商标及原始规范归各自官方所有；用户通过 `references/loras.json` 接入的本地 LoRA 文件及其触发词归各自创作者所有。
+
+## 开源协议
+
+本项目代码与原创文档采用 [MIT License](LICENSE) 开源。第三方公开数据与参考规范遵循其各自原始归属与使用条款。

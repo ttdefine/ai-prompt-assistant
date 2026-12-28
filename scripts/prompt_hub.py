@@ -159,6 +159,21 @@ MOSS_TEMPLATES: dict[str, str] = {
     ),
 }
 
+NOOBAI_TEMPLATES: dict[str, str] = {
+    "VPred": (
+        "## NoobAI-XL [V-Pred] (Danbooru/e621 tags with spaces; NO Pony 'score_9' tags; NO long NL prose)\n"
+        "Order: Quality/Era (masterpiece, best quality, very awa, newest, absurdres) -> Count -> Character -> Copyright -> Artist/Medium -> Appearance/Outfit/Pose/Framing/BG/Light\n"
+        "Neg: worst aesthetic, lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry\n"
+        "Params: Euler, CFG 4.0-5.0 (avoid high CFG burn), Steps 28-35, 832x1216 / 1216x832 / 1024x1024."
+    ),
+    "EPS": (
+        "## NoobAI-XL [EPS] (Danbooru/e621 tags with spaces; NO Pony 'score_9' tags; NO long NL prose)\n"
+        "Order: Quality/Era (masterpiece, best quality, very awa, newest, absurdres) -> Count -> Character -> Copyright -> Artist/Medium -> Appearance/Outfit/Pose/Framing/BG/Light\n"
+        "Neg: worst aesthetic, lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry\n"
+        "Params: CFG 5.0-7.0 (~5.5 recommended), Steps 28-35, 832x1216 / 1216x832 / 1024x1024."
+    ),
+}
+
 GROUP_ORDER: list[tuple[int, set[str]]] = [
     (1, {"metatags", "Artistic license", "Censorship", "Text"}),
     (2, {"Character count"}),
@@ -465,13 +480,14 @@ def main() -> None:
     p.add_argument("--q", default="", help="Query for LoRA / Danbooru search")
     p.add_argument("--tags", default="", help="Comma-separated or NL concepts for Danbooru tag composition")
     p.add_argument("--task", default="all", choices=["all", "image", "video", "edit"])
-    p.add_argument("--base", default="all", choices=["all", "krea2", "minimax", "moss", "qwen", "wan", "zimage", "sdxl", "illustrious", "pony", "flux"])
+    p.add_argument("--base", default="all", choices=["all", "krea2", "minimax", "moss", "qwen", "wan", "zimage", "sdxl", "illustrious", "pony", "noobai", "flux"])
     p.add_argument("--nsfw", default="all", choices=["all", "true", "false"])
     p.add_argument("--genatomy", default="", help="Search GenatomyFixer z## tokens")
     p.add_argument("--h3", default="", choices=["", "T2VA", "I2VA", "FL2VA", "L2VA", "Ref2VA"], help="Print compact MiniMax-H3 prompt template")
     p.add_argument("--wan", default="", choices=["", "T2V", "I2V", "TI2V", "Animate"], help="Print compact Wan 2.2 prompt template")
     p.add_argument("--qwen", default="", choices=["", "T2I", "Edit"], help="Print compact Qwen-Image prompt template")
     p.add_argument("--moss", default="", choices=["", "Caption", "Layout"], help="Print compact MOSS-Image prompt rules")
+    p.add_argument("--noobai", default="", choices=["", "VPred", "EPS"], help="Print compact NoobAI-XL prompt rules")
     p.add_argument("--symptoms", default="", help="Diagnose image defects and locate single-sentence fixes")
     p.add_argument("--franchise", default="", help="List IP copyright, derivative tags, and characters")
     p.add_argument("--explain", default="", help="Full wiki explanation for comma-separated tags")
@@ -531,6 +547,11 @@ def main() -> None:
         elif args.base == "moss":
             print(MOSS_TEMPLATES["Caption"])
             print("(Use --moss Layout ONLY for text posters, multi-panel, or strict object interlock)")
+        if args.noobai:
+            print(NOOBAI_TEMPLATES[args.noobai])
+        elif args.base == "noobai":
+            print(NOOBAI_TEMPLATES["VPred"])
+            print("(Use --noobai EPS for epsilon-prediction checkpoints; add --space for space-separated tags)")
         protos = search_protocols(" ".join([args.q, args.tags]))
         if protos:
             print("## Scene Protocols (matched)")
@@ -558,6 +579,9 @@ def main() -> None:
         return
     if args.moss:
         print(MOSS_TEMPLATES[args.moss])
+        return
+    if args.noobai:
+        print(NOOBAI_TEMPLATES[args.noobai])
         return
 
     if args.franchise:

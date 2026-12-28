@@ -14,7 +14,7 @@
 - **自动输出触发词与权重**：返回本地 LoRA 相对路径、建议权重区间、必加固定触发词（`triggers`）与可选辅助词（`optional_words`），并在生成提示词时自动将固定触发词原样嵌入正向提示词。
 
 ### 2. Danbooru 标签库与中文同义词映射
-内置 `11,419` 条 Danbooru 标签及精简 Wiki 释义（`references/tags_db.json`），覆盖 `general`、`meta`、`copyright`、`character` 四类标签：
+内置 `11,420` 条 Danbooru 标签及精简 Wiki 释义（`references/tags_db.json`），覆盖 `general`、`meta`、`copyright`、`character` 四类标签：
 - **中文同义词映射**：内置常用中文视觉要素到标准 Danbooru 标签的映射（人物数量、发色瞳色、表情、服饰、姿势、镜头构图、场景光影及常见游戏/动画作品与衍生词）。
 - **作品与角色检索**（`--franchise`）：一键列出指定作品的版权标签（`copyright`）、角色标签（`character`）及衍生特征标签（如声痕、光环、神之眼等）。
 - **标签释义查询**（`--explain`）：查看指定标签的本地缓存 Wiki 释义。
@@ -76,7 +76,7 @@ ai-prompt-assistant/
 └── references/
     ├── loras.json            # 可扩展的本地 LoRA 接口文件（默认为空）
     ├── loras.example.json    # 本地 LoRA 条目配置示例
-    ├── tags_db.json          # 11,419 条 Danbooru 标签及释义缓存
+    ├── tags_db.json          # 11,420 条 Danbooru 标签及释义缓存
     ├── h3-base.txt           # MiniMax-H3 基础提示词规范参考
     ├── h3-ref.txt            # MiniMax-H3 参考图/主体一致性规范参考
     ├── qwen-t2i.md           # Qwen-Image 文生图规范参考

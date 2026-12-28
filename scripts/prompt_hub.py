@@ -56,6 +56,7 @@ ZH_SYNONYMS: dict[str, list[str]] = {
     "教室": ["classroom"], "卧室": ["bedroom"], "废墟": ["ruins"],
     "星空": ["starry_sky"], "夕阳": ["sunset"], "日落": ["sunset"],
     "赛博朋克": ["cyberpunk"], "霓虹灯": ["neon_lights"], "逆光": ["backlighting"],
+    "侧光": ["sidelighting"], "轮廓光": ["rim_light"], "倒影": ["reflection"], "雨滴": ["raindrops"],
     "水彩": ["watercolor_(medium)"], "油画": ["oil_painting_(medium)"],
     "黑白": ["monochrome"], "高画质": ["highres", "absurdres"], "漫画": ["comic"],
     # Games / Media / Derivative
@@ -134,13 +135,27 @@ WAN_TEMPLATES: dict[str, str] = {
 QWEN_TEMPLATES: dict[str, str] = {
     "T2I": (
         "## Qwen-Image [T2I] (Observer prose, ~20 sentences/400-500 words in English; NO '8K/masterpiece/highly detailed')\n"
-        "Structure: 20-word anchor sentence -> walk frame with 8-14 positional phrases -> quoted \"rendered text\" in original script -> lighting sentence -> closing composition summary.\n"
-        "Rule: Do NOT write aspect ratio/pixels inside prompt (report wh_ratio separately, e.g. 3:2)."
+        "Structure: Direct subject/scene opening (NO 'The image is a...' / 'This is a...' / meta-purpose framing) -> walk frame with 8-14 positional phrases -> quoted \"rendered text\" in original script -> lighting sentence -> closing composition summary.\n"
+        "Rule: Do NOT write aspect ratio/pixels or task-purpose narration inside prompt (report wh_ratio separately, e.g. 3:2)."
     ),
     "Edit": (
         "## Qwen-Image [Edit] (Attribute disentanglement: edit ONLY named traits; blanket-preserve untargeted areas)\n"
         "Language: Prose matches user language (ZH/EN); rendered \"text\" follows user text > image text > instruction lang.\n"
         "Refs: N=1 use '图像'/'the image'; N>=2 MUST use <image1>, <image2>. Size: wh_ratio OR ratio_follow (mutually exclusive)."
+    ),
+}
+
+MOSS_TEMPLATES: dict[str, str] = {
+    "Caption": (
+        "## MOSS-Image [Caption] (Default for normal scenes; 600-800w standard / 200-320w per character block)\n"
+        "Rules: NO quality words, NO artist strings, NO text unless requested, NO meta-framing ('This is a...', '用于...', '参考...'), positive only, front-load film grain.\n"
+        "Halo/Anti-Prior: NEVER write 'no halo' on first pass (describe hair/bg naturally); NO light nouns (lamp/bulb), write hit points + falloff.\n"
+        "Scale (4 rulers): de-name small props -> known ruler (60cm slab/2m door) -> same-depth level alignment -> crop edge for huge."
+    ),
+    "Layout": (
+        "## MOSS-Image [Layout] (ONLY for text posters, multi-panel, or strict object interlock)\n"
+        "JSON: {width, height, bbox_coord_space:'abs', bbox_format:'xyxy', summary:{caption, canvas:'single'}, items:[{label, caption, bbox}]}\n"
+        "Note: Keep character blocks 200-320w; report width x height separately outside compiled prompt."
     ),
 }
 
@@ -163,6 +178,50 @@ def load_loras() -> dict:
 
 def load_tags() -> list[dict]:
     return json.loads(TAG_DB.read_text(encoding="utf-8"))["tags"]
+
+
+def search_protocols(query: str, limit: int = 2) -> list[str]:
+    proto_file = BASE_DIR / "references" / "scene-protocols.md"
+    if not query.strip() or not proto_file.exists():
+        return []
+    text = proto_file.read_text(encoding="utf-8")
+    sections = re.split(r"(?=^## \[P\d+\])", text, flags=re.MULTILINE)
+    q_l = query.lower()
+    scored: list[tuple[int, str]] = []
+    for sec in sections:
+        if not sec.startswith("## [P"):
+            continue
+        m = re.search(r"\*\*触发关键词\*\*:\s*(.+)", sec)
+        if not m:
+            continue
+        kws = [k.strip().lower() for k in m.group(1).split(",") if k.strip()]
+        hits = sum(1 for k in kws if k in q_l)
+        if hits > 0:
+            scored.append((hits, sec.strip()))
+    scored.sort(key=lambda x: -x[0])
+    return [s for _, s in scored[:limit]]
+
+
+def search_symptoms(query: str) -> None:
+    sym_file = BASE_DIR / "references" / "symptoms.md"
+    if not sym_file.exists():
+        print("symptoms.md not found.")
+        return
+    text = sym_file.read_text(encoding="utf-8")
+    terms = tokenize(query)
+    hits: list[str] = []
+    for line in text.splitlines():
+        if not line.startswith("- **"):
+            continue
+        line_l = line.lower()
+        if not terms or any(t in line_l for t in terms):
+            hits.append(line)
+    if not hits:
+        print("Symptoms: no exact match. Try broader keywords (人太小/发灰/灯/居中/光环/手/倒影/颗粒).")
+        return
+    print("## Symptoms Diagnosis (edit ONLY the matched sentence)")
+    for h in hits[:8]:
+        print(h)
 
 
 def tokenize(text: str) -> list[str]:
@@ -412,6 +471,8 @@ def main() -> None:
     p.add_argument("--h3", default="", choices=["", "T2VA", "I2VA", "FL2VA", "L2VA", "Ref2VA"], help="Print compact MiniMax-H3 prompt template")
     p.add_argument("--wan", default="", choices=["", "T2V", "I2V", "TI2V", "Animate"], help="Print compact Wan 2.2 prompt template")
     p.add_argument("--qwen", default="", choices=["", "T2I", "Edit"], help="Print compact Qwen-Image prompt template")
+    p.add_argument("--moss", default="", choices=["", "Caption", "Layout"], help="Print compact MOSS-Image prompt rules")
+    p.add_argument("--symptoms", default="", help="Diagnose image defects and locate single-sentence fixes")
     p.add_argument("--franchise", default="", help="List IP copyright, derivative tags, and characters")
     p.add_argument("--explain", default="", help="Full wiki explanation for comma-separated tags")
     p.add_argument("--category", choices=["general", "meta", "copyright", "character"], default=None)
@@ -433,6 +494,10 @@ def main() -> None:
 
     if args.genatomy:
         search_genatomy(args.genatomy)
+        return
+
+    if args.symptoms:
+        search_symptoms(args.symptoms)
         return
 
     if args.assist:
@@ -461,6 +526,24 @@ def main() -> None:
         elif args.base == "qwen":
             qmode = "Edit" if args.task == "edit" else "T2I"
             print(QWEN_TEMPLATES[qmode])
+        if args.moss:
+            print(MOSS_TEMPLATES[args.moss])
+        elif args.base == "moss":
+            print(MOSS_TEMPLATES["Caption"])
+            print("(Use --moss Layout ONLY for text posters, multi-panel, or strict object interlock)")
+        protos = search_protocols(" ".join([args.q, args.tags]))
+        if protos:
+            print("## Scene Protocols (matched)")
+            for sec in protos:
+                print(sec)
+        assist_hay = " ".join([args.q, args.tags]).lower()
+        if args.nsfw == "true" or (
+            any(k in assist_hay for k in ["真人", "写实", "photorealistic", "realism", "realistic"])
+            and any(k in assist_hay for k in ["nsfw", "18+", "成人", "私处", "裸", "nude", "pussy", "penis", "sex"])
+        ):
+            print("## Realistic NSFW Skin & Anatomy Rule")
+            print("- Pos: natural skin texture with visible pores, subtle imperfections, fine peach fuzz, matte-to-satin finish, realistic anatomical folds and natural pigmentation.")
+            print("- Avoid/Neg: plastic skin, waxy, overly glossy, wet oily sheen, airbrushed, overly smooth.")
         return
 
     if args.h3:
@@ -472,6 +555,9 @@ def main() -> None:
         return
     if args.qwen:
         print(QWEN_TEMPLATES[args.qwen])
+        return
+    if args.moss:
+        print(MOSS_TEMPLATES[args.moss])
         return
 
     if args.franchise:

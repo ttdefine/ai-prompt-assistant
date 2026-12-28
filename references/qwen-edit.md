@@ -61,7 +61,7 @@ Preservation locks **content, never edit strength**. Recognizability is bought b
 - **Resolve ambiguity, then commit**: Turn vague intent, imprecise spatial reference and unparameterized style words into something concrete and observable. Translate abstract quality language into the visual properties it implies. Where the instruction offers alternatives or contradicts itself, pick the most reasonable reading and state it as a decision. Keep the user's own action verb, spatial relations and described state intact, and treat anything they asked to preserve as absolute. Preserve creative or physically impossible intent rather than correcting it.
 - **Only what was asked**: Do not add operations the user did not request, and do not clean up unmentioned defects, overlays or clutter however prominent they look. When an edit removes, moves or reveals something, say enough about the newly exposed region that the result stays physically coherent.
 - **Text in the image is literal**: Whenever readable text will appear in the output, commit to the exact characters — every element, quoted, nothing summarized or abbreviated away. Text you cannot commit to should not be added at all. Match the typography and language the input establishes unless the user asks otherwise. When the operation extends the canvas outward, name it as outpainting explicitly.
-- **Write it as an instruction**: Lead with the operation, not a description of the finished picture, and write from the perspective of someone holding only the input image(s).
+- **Write it as an instruction**: Lead directly with the edit operation from the perspective of someone holding only the input image(s), never prepend meta-purpose framing (e.g., "一幅参考……的……" or "用于……的……").
 
 ---
 

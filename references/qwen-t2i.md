@@ -37,11 +37,9 @@ The ratio lives only in the `wh_ratio` field. Never write a ratio, a resolution,
 
 ## Step 3 — Write the opening sentence
 
-One sentence, around twenty words. Name the medium, the style, the subject, and the background or palette; usually name the orientation too:
+One sentence, around twenty words. **Open directly with the visual subject, pose, composition, style, and background/palette** — NEVER use meta-framing prefixes like `The image is a...`, `This is a...`, `referencing the specified...`, or task/purpose clauses (`for 3D model generation...`, `一幅参考...的...`, `用于...的...`).
 
-`The image is a ⟨vertical / wide / square / tall⟩ ⟨style⟩ ⟨photograph · poster · illustration · scene · portrait · infographic · close-up · graphic · page · card · sheet · logo⟩ of ⟨subject⟩, ⟨the background and its palette⟩.`
-
-`This is a …` or a bare `A vertical realistic photograph of …` work equally well. The medium noun is the one part that is never omitted.
+Example: `<style/medium> of <subject and pose/action> against <background and palette>.`
 
 The style word goes here — realistic, photorealistic, minimalist, flat-vector, cinematic, watercolour, isometric, editorial, hand-drawn, 3D-rendered, retro. Name it once here; you may echo it in the closing sentence.
 
